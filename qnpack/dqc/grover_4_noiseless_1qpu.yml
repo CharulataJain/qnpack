@@ -50,7 +50,7 @@ channel:
 
 bsm:
   deterministic_bsm: true
-  detection_window: 4320000
+  detection_window: 500
   system_delay: 0
   coupling_efficiency: 1.0
   detector_dead_time: 0

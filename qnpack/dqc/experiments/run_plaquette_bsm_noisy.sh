@@ -59,7 +59,7 @@ if qpu == "2":
     cfg["bsm"]["deterministic_bsm"]   = True
     cfg["bsm"]["error_on_fail"]        = False
     cfg["bsm"]["detector_wait_factor"] = 1.05
-    cfg["bsm"]["detection_window"]     = 4320000
+    cfg["bsm"]["detection_window"]     = 500
     cfg["bsm"]["system_delay"]         = 0
 else:
     cfg["entanglement"]["method"] = "magic"
