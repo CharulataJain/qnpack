@@ -1,0 +1,33 @@
+circuit,label,rate_hz,delay_ns,metric,value,n
+grover4_2qpu,Grover4 2QPU,4233,236239,p_target,0.264,500
+grover4_2qpu,Grover4 2QPU,3429,291630,p_target,0.208,500
+grover4_2qpu,Grover4 2QPU,2709,369140,p_target,0.168,500
+grover4_2qpu,Grover4 2QPU,2074,482160,p_target,0.12,500
+grover4_2qpu,Grover4 2QPU,1524,656168,p_target,0.086,500
+grover4_2qpu,Grover4 2QPU,1058,945180,p_target,0.082,500
+grover4_2qpu,Grover4 2QPU,677,1477105,p_target,0.064,500
+grover4_2qpu,Grover4 2QPU,381,2624672,p_target,0.064,500
+qaoa9_2qpu,QAOA 9q 2QPU,4233,236239,p_top,0.06,500
+qaoa9_2qpu,QAOA 9q 2QPU,3429,291630,p_top,0.08,500
+qaoa9_2qpu,QAOA 9q 2QPU,2709,369140,p_top,0.064,500
+qaoa9_2qpu,QAOA 9q 2QPU,2074,482160,p_top,0.066,500
+qaoa9_2qpu,QAOA 9q 2QPU,1524,656168,p_top,0.054,500
+qaoa9_2qpu,QAOA 9q 2QPU,1058,945180,p_top,0.048,500
+qaoa9_2qpu,QAOA 9q 2QPU,677,1477105,p_top,0.046,500
+qaoa9_2qpu,QAOA 9q 2QPU,381,2624672,p_top,0.032,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,4233,236239,p_center,0.158,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,3429,291630,p_center,0.132,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,2709,369140,p_center,0.11,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,2074,482160,p_center,0.136,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,1524,656168,p_center,0.146,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,1058,945180,p_center,0.122,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,677,1477105,p_center,0.114,500
+plaquette_1d_2qpu,Plaquette 1d 2QPU,381,2624672,p_center,0.114,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,4233,236239,p_center,0.112,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,3429,291630,p_center,0.11,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,2709,369140,p_center,0.13,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,2074,482160,p_center,0.128,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,1524,656168,p_center,0.094,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,1058,945180,p_center,0.086,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,677,1477105,p_center,0.11,500
+plaquette_2d_2qpu,Plaquette 2d 2QPU,381,2624672,p_center,0.122,500

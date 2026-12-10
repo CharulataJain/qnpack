@@ -1,0 +1,70 @@
+sim:
+  debug: false
+  iterations: 500
+  max_workers: auto
+  formalism: KET
+topology:
+  file: topology/topology_v2.json
+results:
+  top_n_bitstrings: 5
+  plot_filename: dqc_measurements.png
+switch:
+  port_insertion_loss: 0
+  mems_latency_ns: 0.01
+  internal_length_km: 0.01
+circuit:
+  mode: tket
+  pre_schedule_entanglement: false
+  dist_commands_file: /Users/cjain/Documents/Repositories/charu-qnpack/qnpack/qnpack/dqc/commands/qaoa_9_2qpu.txt
+  qasm_file: qasm/grover4_2qpu.qasm
+  measure_qubits: '{1: [20, 21, 22, 23, 24, 25], 3: [20, 21, 22]}'
+entanglement:
+  method: magic
+  magic_state_delay_ns: 945180
+qpu:
+  num_qpu_nodes: 2
+  qubits: 22
+  two_q_depolar_prob: 0
+  one_q_depolar_prob: 0
+  emission_fidelity: 0.99
+  emission_duration: 0
+  collection_efficiency: 0.69
+memory:
+  noise_model: T1T2NoiseModel
+  T1: 600000000
+  T2: 60000000
+gate_durations:
+  one_q_gate_duration: 5000
+  two_q_gate_duration: 10700
+clock:
+  HZ: 1000000
+  max_ticks: -1
+channel:
+  missing_length_km: 1
+  simulated_length_km: 0.01
+  q_lightspeed: 200000
+  c_lightspeed: 200000
+  photon_loss: 0
+  init_photon_loss: 0
+  quantum_noise_model: DepolarNoiseModel
+  fiber_depolar_rate: 0.2
+  time_independent: true
+bsm:
+  deterministic_bsm: true
+  detection_window: 4320000
+  system_delay: 0
+  coupling_efficiency: 0.9
+  detector_dead_time: 0
+  error_on_fail: false
+  detector_wait_factor: 1.05
+  max_emission_retries: 90
+  retry_duration: 75000
+epr_factory:
+  enabled: false
+  pool_size_per_pair: 8
+  comm_qubits_reserved: 16
+  min_fidelity: 0.9
+  check_interval_ns: 1000000
+  max_maintain_rounds: 100000
+  pool_only: true
+  drain_timeout_ns: 5000000

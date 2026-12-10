@@ -58,7 +58,7 @@ _SIM_RUN_SAFETY_CAP_NS = 10_000_000_000
 # time → potentially hours before the sim-time cap triggers.  SIGALRM kills
 # the run after this many real seconds regardless of what the simulation is
 # doing.  Normal plaquette BSM runs finish in well under 60 s of real time.
-_REAL_TIME_CAP_SECONDS = 120
+_REAL_TIME_CAP_SECONDS = 3600  # raised from 120s — 9q BSM circuits need up to ~10 min/run
 
 
 class SimulationHangError(RuntimeError):
