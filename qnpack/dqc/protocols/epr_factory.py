@@ -58,6 +58,7 @@ import netsquid as ns
 from netsquid.protocols.nodeprotocols import NodeProtocol
 from netsquid.qubits import operators as ops
 from netsquid.qubits import qubitapi as qapi
+from netsquid.qubits.stabtools import StabRepr
 
 from qnpack.dqc.protocols.epr_pool import EPRPairEntry, EPRPairPool
 from qnpack.dqc.protocols.fidelity import FidelityTracker
@@ -67,6 +68,14 @@ log = logging.getLogger(__name__)
 # BSM detector output values that indicate successful Bell measurement
 # (mirrors the constant in qpu.py)
 BSM_SUCCESS = [[2], [3]]
+
+
+def _is_stabilizer_formalism() -> bool:
+    """Return True when the active NetSquid formalism is stabilizer (STAB)."""
+    try:
+        return ns.get_qstate_formalism() is StabRepr
+    except Exception:
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -260,6 +269,14 @@ class FactoryEntanglementWorker(NodeProtocol):
             drained += 1
         return drained
 
+    def _recv_port(self, port):
+        """Read one message from *port*, awaiting arrival only if empty."""
+        msg = port.rx_input()
+        if msg is None:
+            yield self.await_port_input(port)
+            msg = port.rx_input()
+        return msg
+
     def _configure_switch_route(self, bsm_label: str, bsm_side: str) -> None:
         """Point the optical switch from this QPU towards the target BSM."""
         if self.q_switch is None:
@@ -340,8 +357,7 @@ class FactoryEntanglementWorker(NodeProtocol):
             parent._forward_qout_to_bsm(bsm_label, position)
 
             # Wait for the BSM's opening clock tick for this round.
-            yield self.await_port_input(clk_port)
-            clk_port.rx_input()
+            yield from self._recv_port(clk_port)
             self._drain(res_port)
 
             start_time = ns.sim_time()
@@ -351,39 +367,34 @@ class FactoryEntanglementWorker(NodeProtocol):
 
             while retries <= max_retries:
                 if retries > 0:
-                    yield self.await_port_input(clk_port)
-                    clk_port.rx_input()
-                    self._drain(res_port)
+                    yield from self._recv_port(clk_port)
 
                 # Refill uses comm qubits the circuit never names, so the
                 # position is normally free.  It can be transiently busy, so
-                # retry next tick; blocking would deadlock against the
-                # controller waiting on this round (see _position_free).
-                if not self._position_free(position):
+                # skip emission and consume this attempt's BSM result before
+                # retrying next tick; blocking on the position would deadlock
+                # against the controller waiting on this round.
+                pos_free = self._position_free(position)
+                if not pos_free:
                     log.debug(
                         "[%s|FactoryWorker] Job %s: position %d busy, "
                         "deferring attempt %d",
                         self.node.name, job_id, position, retries,
                     )
-                    retries += 1
-                    continue
+                    emit_ok = False
+                else:
+                    self._init_qubit(position)
 
-                self._init_qubit(position)
+                    if retries != 0 and retry_duration > 0:
+                        yield self.await_timer(duration=retry_duration)
 
-                if retries != 0 and retry_duration > 0:
-                    yield self.await_timer(duration=retry_duration)
+                    self._configure_switch_route(bsm_label, bsm_side)
+                    parent._forward_qout_to_bsm(bsm_label, position)
+                    emit_ok = self._emit_photon(position)
 
-                self._configure_switch_route(bsm_label, bsm_side)
-                parent._forward_qout_to_bsm(bsm_label, position)
+                res = yield from self._recv_port(res_port)
 
-                if not self._emit_photon(position):
-                    retries += 1
-                    continue
-
-                yield self.await_port_input(res_port)
-                res = res_port.rx_input()
-
-                if res is None or not res.items:
+                if not emit_ok or res is None or not res.items:
                     retries += 1
                     continue
 
@@ -401,10 +412,19 @@ class FactoryEntanglementWorker(NodeProtocol):
                 # Exactly one side of the pair applies the Pauli corrections
                 # implied by the Bell-state measurement outcome.
                 if job.get("apply_corrections") and bsm_data is not None:
-                    if bsm_data in ([2], [3]):
-                        yield from self._apply_correction(position, ops.X)
-                    if bsm_data == [3]:
-                        yield from self._apply_correction(position, ops.Z)
+                    if _is_stabilizer_formalism():
+                        if parent.cfg.bsm.deterministic_bsm:
+                            if bsm_data == [3]:
+                                yield from self._apply_correction(position, ops.X)
+                        else:
+                            yield from self._apply_correction(position, ops.H)
+                            if bsm_data == [3]:
+                                yield from self._apply_correction(position, ops.X)
+                    else:
+                        if bsm_data in ([2], [3]):
+                            yield from self._apply_correction(position, ops.X)
+                        if bsm_data == [3]:
+                            yield from self._apply_correction(position, ops.Z)
 
                 self.factory.record_pair(
                     peer_qpu_id=job["peer_qpu_id"],
