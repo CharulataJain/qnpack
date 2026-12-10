@@ -72,7 +72,7 @@ qpu:
   qubits: 22                     # Default number of qubits per QPU (overridden by topology)
   two_q_depolar_prob: 0          # 0.0001  — depolarising probability after every 2-qubit gate (cx, CU1, CNOT)
   one_q_depolar_prob: 0          # 0.00001 — depolarising probability after every 1-qubit gate (h, x, z, rz, sx, sdg, u1, u2, u3, s)
-  emission_fidelity: 0.99           # photon emission fidelity (1.0 = perfect)
+  emission_fidelity: 1           # photon emission fidelity (1.0 = perfect)
   emission_duration: 0           # Duration of photon emission (ns)
   collection_efficiency: 0.69       # photon collection efficiency — charu-ft Full SotA
 
@@ -94,14 +94,14 @@ clock:
   max_ticks: -1
 
 channel:
-  missing_length_km: 1             # Used only when a topology channel omits length
-  simulated_length_km: 0.01        # NetSquid channel length; propagation uses delay model
+  missing_length_km: 0.01         # Used only when a topology channel omits length
+  simulated_length_km: 0.01       # NetSquid channel length; propagation uses delay model
   q_lightspeed: 200000            # Speed of light in fibre (km/s)
   c_lightspeed: 200000            # Classical signal speed through channel (km/s)
-  photon_loss: 0 #0.2                # Photon loss probability in channel (0 = no loss, 0.2 = 0.2 dB/km)
-  init_photon_loss: 0 #0.2           # Initial photon loss due to QFC (0 = no loss, 0.7 = 70% init loss)
+  photon_loss: 0.2 #0.2           # Photon loss probability in channel (0 = no loss, 0.2 = 0.2 dB/km)
+  init_photon_loss: 0 #0.2        # Initial photon loss due to QFC (0 = no loss, 0.7 = 70% init loss)
   quantum_noise_model: "DepolarNoiseModel"  # Quantum noise model type
-  fiber_depolar_rate: 0.2      # Depolarization rate in fiber.
+  fiber_depolar_rate: 0.002       # Depolarization rate in fiber.
   time_independent: true          # true = rate is direct depol probability per photon (recommended for short channels)
 bsm:
   # BSM circuit style under the STAB formalism (ignored when formalism is KET,
@@ -113,7 +113,7 @@ bsm:
   deterministic_bsm: true
   detection_window: 500           # BSM detector gating window (ns)
   system_delay: 0                 # BSM detector system delay (ns)
-  coupling_efficiency: 0.9        # Photon coupling efficiency — charu-ft Full SotA
+  coupling_efficiency: 1        # Photon coupling efficiency — charu-ft Full SotA
   detector_dead_time: 0           # Detector dead time (ns)
   error_on_fail: false            # Raise on unsuccessful detector outcome
   detector_wait_factor: 1.05       # Multiplier on travel time for detector dead wait
