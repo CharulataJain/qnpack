@@ -111,7 +111,7 @@ bsm:
   #   true  — standard CNOT + H + Z-measure circuit. Always succeeds (100% swap
   #           rate). Peer applies X only if [3]. Useful for protocol debugging.
   deterministic_bsm: false
-  detection_window: 4320000       # BSM detector gating window (ns)
+  detection_window: 500           # BSM detector gating window (ns)
   system_delay: 0                 # BSM detector system delay (ns)
   coupling_efficiency: 1          # Photon coupling efficiency (0 to 1)
   detector_dead_time: 0           # Detector dead time (ns)
