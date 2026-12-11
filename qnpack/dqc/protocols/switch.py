@@ -125,7 +125,7 @@ class QuantumSwitchProtocol(NodeProtocol):
 
     def run(self):
         """Listen on all QPU input ports and forward qubits to BSM ports."""
-        log.info(f"[{self.node.name}] QuantumSwitchProtocol started")
+        log.debug(f"[{self.node.name}] QuantumSwitchProtocol started")
 
         # Collect the node-level port names for QPU inputs
         qpu_node_ports = list(self.qpu_port_map.values())

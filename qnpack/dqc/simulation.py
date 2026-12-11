@@ -95,6 +95,8 @@ def _run_isolated(job):
         simulation.cfg = munchify(config_data)
         simulation.base_dir = base_dir
         simulation._last_protocol = None
+        if simulation.cfg.sim.debug:
+            setup_logging(name=__package__ or __name__, level=logging.DEBUG)
         ns.set_qstate_formalism(cfg_util.resolve_formalism(simulation.cfg))
 
         if payload is None:
@@ -157,6 +159,24 @@ class DQCSimulation(Simulation):
         """
         return build_network(self.cfg, topology_data)
 
+    @staticmethod
+    def _log_topology_mode(topology_data):
+        """Log whether *topology_data* runs in switched or direct BSM mode."""
+        nodes = topology_data[0].get("nodes", []) if topology_data else []
+        num_bsms = sum(
+            1 for n in nodes
+            if n.get("systemSettings", {}).get("type") == "BSMNode"
+        )
+        if num_bsms > 1:
+            log.info(
+                f"Switch mode enabled: {num_bsms} BSM nodes detected. "
+                f"Using FullMeshOpticalSwitch + ClassicalSwitch."
+            )
+        else:
+            log.info(
+                f"Direct BSM mode: {num_bsms} BSM node(s) detected."
+            )
+
     # ── Measurement collection ───────────────────────────────────────────
 
     def setup_datacollector(self, qpu_nodes, measure_qubits, protocol):
@@ -205,6 +225,7 @@ class DQCSimulation(Simulation):
         """Run each trial in a fresh spawned process and preserve run order."""
         if num_runs <= 0:
             raise ValueError("num_runs must be positive")
+        self._log_topology_mode(topology_data)
         jobs = (
             (self.cfg._munch, self.base_dir, topology_data, measure_qubits,
              run_idx, labeled_payload)
@@ -491,6 +512,7 @@ class DQCSimulation(Simulation):
 
         measure_qubits = cfg_util.resolve_measure_qubits(circuit_cfg)
         topology_data = self.load_topology()
+        self._log_topology_mode(topology_data)
 
         param_names, combos = cfg_util.build_sweep(
             self.cfg, self.varying_params, self.fixed_params

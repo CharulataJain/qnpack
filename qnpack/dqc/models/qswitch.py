@@ -456,7 +456,7 @@ class OpticalSwitch(Component, ABC):
         self.loss_model = loss_model
         self.mems_latency = mems_latency
         self.internal_length_km = internal_length_km
-        self.delay = FibreDelayModel(c=q_lightspeed * 1000)
+        self.delay = FibreDelayModel(c=q_lightspeed)
         self.add_ports(q_port_names)
 
         # Internal quantum channels: (port_a, port_b) -> QuantumChannel
@@ -472,7 +472,7 @@ class OpticalSwitch(Component, ABC):
         models = {"delay_model": self.delay}
         if self.loss_model is not None:
             models["quantum_loss_model"] = self.loss_model
-        return QuantumChannel(name, length=self.internal_length_km * 1000, models=models)
+        return QuantumChannel(name, length=self.internal_length_km, models=models)
 
     def configure_route(self, port_src: str, port_dst: str, active: bool = True):
         """Configure a route between two ports."""
