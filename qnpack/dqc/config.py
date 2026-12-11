@@ -50,7 +50,7 @@ def resolve_formalism(cfg):
             f"Unsupported sim.formalism {formalism_name!r}; "
             f"expected one of {sorted(SUPPORTED_FORMALISMS)}"
         )
-    log.info(f"Quantum state formalism: {formalism_name}")
+    log.debug(f"Quantum state formalism: {formalism_name}")
     return SUPPORTED_FORMALISMS[formalism_name]
 
 

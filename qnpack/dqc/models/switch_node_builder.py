@@ -312,7 +312,7 @@ def build_switch_connections(
         # QFC entry loss (init_photon_loss) and time-independent per-photon
         # fiber depolarization occur once across the QPU->BSM path (applied on
         # QPU->Switch; Switch insertion loss is modeled on QuantumSwitch itself).
-        delay = FibreDelayModel(c=q_lightspeed * 1000)
+        delay = FibreDelayModel(c=q_lightspeed)
         p_init = init_photon_loss if include_entry_effects else 0.0
         loss = (
             FibreLossModel(p_loss_init=p_init, p_loss_length=photon_loss)
@@ -331,7 +331,7 @@ def build_switch_connections(
             m["quantum_noise_model"] = noise
         return m
 
-    c_delay_models = {"delay_model": FibreDelayModel(c=c_lightspeed * 1000)}
+    c_delay_models = {"delay_model": FibreDelayModel(c=c_lightspeed)}
 
     # ── Step 1: QPU → QuantumSwitchNode (quantum, one channel per QPU) ────────
     for qpu_label, info in qpu_info.items():

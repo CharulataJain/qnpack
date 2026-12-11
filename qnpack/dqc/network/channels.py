@@ -48,7 +48,7 @@ class ChannelParams:
 
     def quantum_models(self):
         """Delay, loss, and noise models for a quantum channel."""
-        models = {"delay_model": FibreDelayModel(c=self.q_lightspeed * 1000)}
+        models = {"delay_model": FibreDelayModel(c=self.q_lightspeed)}
         if self.photon_loss or self.init_photon_loss:
             models["quantum_loss_model"] = FibreLossModel(
                 p_loss_init=self.init_photon_loss,
@@ -63,7 +63,7 @@ class ChannelParams:
 
     def classical_models(self):
         """Delay model for a classical channel."""
-        return {"delay_model": FibreDelayModel(c=self.c_lightspeed * 1000)}
+        return {"delay_model": FibreDelayModel(c=self.c_lightspeed)}
 
 
 def _connect(params, net, src, dst, name, port_src, port_dst, label, models=None,

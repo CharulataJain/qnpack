@@ -134,3 +134,77 @@ def test_asymmetric_and_double_emission_loss_stay_sub_hundred_us(
     # Both Bell pairs must finish in tens of microseconds (never multi-ms).
     assert max(durations.values()) < 100e-6
 
+
+@pytest.mark.parametrize(
+    'simulated_length_km, q_lightspeed, c_lightspeed, expected_q_delay_ns, expected_c_delay_ns',
+    [
+        (0.01, 200_000.0, 200_000.0, 50.0, 50.0),
+        (1.0, 200_000.0, 200_000.0, 5_000.0, 5_000.0),
+        (10.0, 200_000.0, 100_000.0, 50_000.0, 100_000.0),
+    ],
+)
+def test_channel_delays_use_km_units_in_direct_and_switched_modes(
+    simulated_length_km,
+    q_lightspeed,
+    c_lightspeed,
+    expected_q_delay_ns,
+    expected_c_delay_ns,
+):
+    """Quantum and classical FibreDelayModel channels compute delay in ns from km and km/s."""
+    from copy import deepcopy
+    from netsquid.components.cchannel import ClassicalChannel
+    from netsquid.components.models.delaymodels import FibreDelayModel
+    from netsquid.components.qchannel import QuantumChannel
+    from qnpack.common.config import Config
+    from qnpack.dqc.network import build_network, load_topology
+
+    cfg = Config(str(DQC_DIR / 'parameters.yml'))
+    cfg.channel.simulated_length_km = simulated_length_km
+    cfg.channel.q_lightspeed = q_lightspeed
+    cfg.channel.c_lightspeed = c_lightspeed
+    cfg.switch.internal_length_km = simulated_length_km
+
+    switched_topo = load_topology(str(DQC_DIR / 'topology' / 'topology_v2.json'))
+    # Build a single-BSM topology for direct mode by keeping only the first BSM node
+    direct_topo = deepcopy(switched_topo)
+    bsm_seen = 0
+    filtered_nodes = []
+    for node_entry in direct_topo[0]['nodes']:
+        if node_entry.get('systemSettings', {}).get('type') == 'BSMNode':
+            bsm_seen += 1
+            if bsm_seen > 1:
+                continue
+        filtered_nodes.append(node_entry)
+    direct_topo[0]['nodes'] = filtered_nodes
+
+    for mode_name, topo in (('switched', switched_topo), ('direct', direct_topo)):
+        net, *_ = build_network(cfg, topo)
+        fibre_q_channels = 0
+        fibre_c_channels = 0
+        for conn in net.connections.values():
+            for attr in ('channel_AtoB', 'channel_BtoA'):
+                ch = getattr(conn, attr, None)
+                if ch is None:
+                    continue
+                assert ch.properties['length'] == pytest.approx(simulated_length_km)
+                dm = ch.models.get('delay_model')
+                if not isinstance(dm, FibreDelayModel):
+                    continue
+                delay_ns = ch.compute_delay()
+                if isinstance(ch, QuantumChannel):
+                    fibre_q_channels += 1
+                    assert dm.c == pytest.approx(q_lightspeed)
+                    assert delay_ns == pytest.approx(expected_q_delay_ns)
+                elif isinstance(ch, ClassicalChannel):
+                    fibre_c_channels += 1
+                    assert dm.c == pytest.approx(c_lightspeed)
+                    assert delay_ns == pytest.approx(expected_c_delay_ns)
+
+        assert fibre_q_channels > 0, f"No quantum fibre channels found in {mode_name} mode"
+        assert fibre_c_channels > 0, f"No classical fibre channels found in {mode_name} mode"
+
+        if mode_name == 'switched' and net.q_switch is not None:
+            for int_ch in net.q_switch.internal_channels.values():
+                assert int_ch.properties['length'] == pytest.approx(simulated_length_km)
+                assert int_ch.compute_delay() == pytest.approx(expected_q_delay_ns)
+
