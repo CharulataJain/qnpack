@@ -1,6 +1,6 @@
 bsm:
   coupling_efficiency: 1
-  detection_window: 4320000
+  detection_window: 500
   detector_dead_time: 0
   detector_wait_factor: 1.05
   deterministic_bsm: true
